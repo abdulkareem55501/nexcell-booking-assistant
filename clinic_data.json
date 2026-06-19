@@ -1,0 +1,15 @@
+{
+  "services": [
+    { "name": "Check-up", "duration_min": 20, "price_gbp": 45 },
+    { "name": "Hygienist", "duration_min": 30, "price_gbp": 60 },
+    { "name": "Filling", "duration_min": 40, "price_gbp": 110 }
+  ],
+  "available_slots": [
+    { "id": "S1", "service": "Hygienist", "day": "Tuesday", "time": "09:30" },
+    { "id": "S2", "service": "Check-up", "day": "Tuesday", "time": "11:00" },
+    { "id": "S3", "service": "Filling", "day": "Thursday", "time": "14:00" }
+  ],
+  "existing_bookings": [
+    { "ref": "B100", "name": "J. Okafor", "service": "Check-up", "day": "Monday", "time": "10:00" }
+  ]
+}
