@@ -1,6 +1,8 @@
 # Dental Clinic Booking Assistant
 
-A simple chatbot for booking appointments and checking services. Main thing: it doesn't make stuff up.
+A grounded AI booking assistant that refuses to hallucinate. Built for 
+NexCell Solutions technical assessment, demonstrating intent classification, 
+data grounding, and graceful refusal of out-of-scope requests.
 
 ## Setup
 
@@ -85,12 +87,12 @@ The Response dataclass enforces this. All code paths return the same structure.
 
 ## If I Had More Time
 
-1. **Fuzzy matching** - Use difflib for service name typos ("chekup" -> "Check-up")
-2. **Date parsing** - Parse "next Thursday" with real dates, handle relative references
-3. **User authentication** - Ask for name/phone/email to filter bookings by user
-4. **Clarifying questions** - "Which time: 9:30 or 2pm?" when multiple slots match
-5. **Logging** - Track refusals by type (service not found, slot not found, out of scope) for monitoring
-6. **Conversation memory** - Track context so "the Monday one" refers back to earlier message
+1. **Fuzzy matching**: Use difflib for service name typos ("chekup" -> "Check-up")
+2. **Date parsing**: Parse "next Thursday" with real dates, handle relative references
+3. **User authentication**: Ask for name/phone/email to filter bookings by user
+4. **Clarifying questions**: "Which time: 9:30 or 2pm?" when multiple slots match
+5. **Logging**: Track refusals by type (service not found, slot not found, out of scope) for monitoring
+6. **Conversation memory**: Track context so "the Monday one" refers back to earlier message
 
 ## Testing
 
