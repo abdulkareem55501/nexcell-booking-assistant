@@ -1,13 +1,9 @@
-"""
-Test that the assistant doesn't make stuff up
-"""
 import json
 from unittest.mock import patch, Mock, MagicMock
 from assistant import ClinicAssistant
 
 
 def mock_anthropic():
-    """Mock Anthropic client for testing without API"""
     mock_client = MagicMock()
 
     def handle_request(system=None, messages=None, **kwargs):

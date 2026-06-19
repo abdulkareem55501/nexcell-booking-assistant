@@ -1,10 +1,9 @@
 from dataclasses import dataclass
-from typing import Optional, List, Any
 
 
 @dataclass
 class Response:
-    intent: str  # book, check, ask, refuse
+    intent: str
     message: str
     data: dict = None
 
