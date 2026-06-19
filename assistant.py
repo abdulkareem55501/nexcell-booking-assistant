@@ -4,6 +4,11 @@ from schemas import Response
 
 
 class ClinicAssistant:
+    """
+    Dental clinic booking assistant. Handles 4 intents: Book, Check, Ask, Refuse.
+    All responses grounded in clinic_data.json - never makes things up.
+    """
+
     def __init__(self):
         self.client = Anthropic()
         with open("clinic_data.json") as f:
@@ -13,6 +18,11 @@ class ClinicAssistant:
         self.bookings = self.data["existing_bookings"]
 
     def classify_intent(self, message):
+        """
+        Use Claude to classify message into one of 4 intents.
+        Constrained to: book, check, ask, refuse.
+        Defaults to refuse if anything unexpected.
+        """
         response = self.client.messages.create(
             model="claude-opus-4-8",
             max_tokens=10,
@@ -31,6 +41,7 @@ Respond with only the word: BOOK, CHECK, ASK, or REFUSE""",
         return intent.lower()
 
     def extract_booking_details(self, message):
+        """Extract service and day from user message using Claude."""
         services_list = [s["name"] for s in self.services]
         days_list = list(set(s["day"] for s in self.slots))
 
@@ -55,6 +66,7 @@ Just the JSON, nothing else."""
             return {"service": None, "day": None}
 
     def extract_service_question(self, message):
+        """Extract which service the user is asking about."""
         response = self.client.messages.create(
             model="claude-opus-4-8",
             max_tokens=50,
@@ -73,6 +85,10 @@ Return just the service name or null, nothing else."""
         return None
 
     def book(self, message):
+        """
+        Handle booking requests.
+        Extracts service and day, checks if slot exists in data, confirms only if real.
+        """
         details = self.extract_booking_details(message)
         service = details.get("service")
         day = details.get("day")
@@ -83,6 +99,7 @@ Return just the service name or null, nothing else."""
                 message="I need to know which service and which day. Can you tell me both?"
             )
 
+        # Check if the requested service actually exists in our data
         matching_service = None
         for s in self.services:
             if s["name"].lower() == service.lower():
@@ -96,6 +113,8 @@ Return just the service name or null, nothing else."""
                 message=f"We don't offer {service}. We have: {', '.join(available)}"
             )
 
+        # Check if the slot actually exists in available_slots
+        # This is the core grounding: only confirm if it's in the data
         available_slot = None
         for slot in self.slots:
             if slot["service"].lower() == service.lower() and slot["day"].lower() == day.lower():
@@ -120,6 +139,7 @@ Return just the service name or null, nothing else."""
         )
 
     def check(self, message):
+        """Look up existing bookings from the data file."""
         if not self.bookings:
             return Response(
                 intent="check",
@@ -138,6 +158,10 @@ Return just the service name or null, nothing else."""
         )
 
     def ask(self, message):
+        """
+        Answer questions about services.
+        Only returns prices and info from clinic_data.json.
+        """
         service_name = self.extract_service_question(message)
 
         if not service_name:
@@ -147,6 +171,7 @@ Return just the service name or null, nothing else."""
                 message=f"I'm not sure which service. We offer: {', '.join(available)}"
             )
 
+        # Look up the service in our data
         service_info = None
         for s in self.services:
             if s["name"].lower() == service_name.lower():
@@ -160,6 +185,7 @@ Return just the service name or null, nothing else."""
                 message=f"We don't offer {service_name}. We have: {', '.join(available)}"
             )
 
+        # Return the actual price from the data, never guessed
         return Response(
             intent="ask",
             message=f"{service_info['name']}: £{service_info['price_gbp']} ({service_info['duration_min']} minutes)",
@@ -167,12 +193,14 @@ Return just the service name or null, nothing else."""
         )
 
     def refuse(self, message):
+        """Gracefully refuse out-of-scope or unanswerable requests."""
         return Response(
             intent="refuse",
             message="I can only help with booking appointments, checking your bookings, or asking about our services. What would you like?"
         )
 
     def process(self, message):
+        """Main entry point. Classify intent and route to appropriate handler."""
         intent = self.classify_intent(message)
 
         if intent == "book":
